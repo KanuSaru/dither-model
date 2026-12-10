@@ -1,5 +1,5 @@
-import type { CSSProperties } from "react";
-import type { ModelOptions } from "./index";
+import type { CSSProperties, ReactElement } from "react";
+import type { ModelOptions } from "./index.js";
 
 export interface DitherModelProps extends ModelOptions {
   className?: string;
@@ -7,4 +7,4 @@ export interface DitherModelProps extends ModelOptions {
   onLoad?: () => void;
 }
 
-export function DitherModel(props: DitherModelProps): JSX.Element;
+export declare function DitherModel(props: DitherModelProps): ReactElement;
