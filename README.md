@@ -2,6 +2,10 @@
 
 [![npm](https://img.shields.io/npm/v/dither-model)](https://www.npmjs.com/package/dither-model) [![tests](https://github.com/KanuSaru/dither-model/actions/workflows/tests.yml/badge.svg)](https://github.com/KanuSaru/dither-model/actions/workflows/tests.yml)
 
+English · [Español](README.es.md)
+
+Try it live, or drop your own STL on it: **[dither-model.erickdonado.com](https://dither-model.erickdonado.com)**
+
 Any STL as 1-bit pixel art, turning slowly on your page. Drag it (or use the arrow keys) to turn it yourself.
 
 - **A tag for any web page**: `<dither-model>`, one script, no build step. Works on Neocities, Nekoweb, GitHub Pages or anywhere else.
@@ -107,7 +111,7 @@ The background stays transparent.
 
 ## Try it
 
-Open `demo/index.html` through any local server (`npx serve .`, then `/demo/`). You can drop your own STL on it; it stays in your browser.
+The demo is at [dither-model.erickdonado.com](https://dither-model.erickdonado.com). You can drop your own STL on it; it stays in your browser. To run it locally, serve the repository (`npx serve .`) and open `/demo/`.
 
 ## License
 
