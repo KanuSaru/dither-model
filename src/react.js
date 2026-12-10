@@ -21,7 +21,8 @@ export function DitherModel(props) {
 
   useEffect(() => {
     inst.current = createModel(box.current, { ...JSON.parse(key), model });
-    inst.current.ready.then(() => onLoad?.());
+    // ready also settles when the file can't be loaded: onLoad is only for a model on screen
+    inst.current.ready.then(() => inst.current?.state.loaded && onLoad?.());
     return () => {
       inst.current?.destroy();
       inst.current = null;
