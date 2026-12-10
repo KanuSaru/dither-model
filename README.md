@@ -4,7 +4,7 @@
 
 English · [Español](README.es.md)
 
-Try it live, or drop your own STL on it: **[dither-model.erickdonado.com](https://dither-model.erickdonado.com)**
+Try it live, or drop your own STL on it: **[spin.erickdonado.com](https://spin.erickdonado.com)**
 
 Any STL as 1-bit pixel art, turning slowly on your page. Drag it (or use the arrow keys) to turn it yourself.
 
@@ -111,7 +111,7 @@ The background stays transparent.
 
 ## Try it
 
-The demo is at [dither-model.erickdonado.com](https://dither-model.erickdonado.com). You can drop your own STL on it; it stays in your browser. To run it locally, serve the repository (`npx serve .`) and open `/demo/`.
+The demo is at [spin.erickdonado.com](https://spin.erickdonado.com). You can drop your own STL on it; it stays in your browser. To run it locally, serve the repository (`npx serve .`) and open `/demo/`.
 
 ## License
 
