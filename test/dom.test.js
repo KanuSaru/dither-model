@@ -136,3 +136,31 @@ test("<DitherModel> calls onError with the reason when the file can't be loaded"
     console.warn = warn;
   }
 });
+
+test("snapshot waits for the model and refuses when there's none", async () => {
+  const box = document.createElement("div");
+  document.body.append(box);
+  const m = createModel(box, { src: "https://site.example/missing.json" });
+  await assert.rejects(m.snapshot(), /no model to save|answered 404|fetch/i);
+  m.destroy();
+  const el = document.createElement("dither-model");
+  await assert.rejects(el.snapshot(), /not on the page/);
+  box.remove();
+});
+
+test("snapshot waits for a new src, and refuses one that failed instead of saving the old model", async () => {
+  const realFetch = globalThis.fetch;
+  const model = encodeModel({ positions: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), indices: [0, 1, 2] });
+  globalThis.fetch = async (url) =>
+    String(url).includes("good") ? new Response(JSON.stringify(model), { headers: { "content-type": "application/json" } }) : new Response("no", { status: 404 });
+  const box = document.createElement("div");
+  document.body.append(box);
+  const m = createModel(box, { src: "https://site.example/good-1.json" });
+  await m.ready;
+  assert.equal(m.state.loaded, true);
+  m.update({ src: "https://site.example/missing-2.json" });
+  await assert.rejects(m.snapshot(), /answered 404/, "the new file failed: no PNG of the old one");
+  m.destroy();
+  box.remove();
+  globalThis.fetch = realFetch;
+});

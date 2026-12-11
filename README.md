@@ -83,6 +83,17 @@ m.state; // { yaw, pitch, loaded }
 m.destroy();
 ```
 
+### Save it as a PNG
+
+`snapshot()` gives a PNG of the frame on screen, in whole pixels so it stays sharp:
+
+```js
+const png = await m.snapshot();                                        // as on screen
+const big = await m.snapshot({ scale: 8, ink: "#111", background: "#fff" }); // any size and colors
+```
+
+The tag has it too: `document.querySelector("dither-model").snapshot()`. For the React component, pass its canvas to the exported `snapshot(canvas, options)` (`scale` defaults to 1 there).
+
 The `<dither-model>` tag says the same with events that bubble: `dither-model:load` (with `{ credit, license }` as `detail`) and `dither-model:error` (with the error).
 
 Also exported: `parseSTL`, `simplify`, `encodeModel`, `decodeModel`, `prepare` and `renderFrame` (pure; returns a `Uint8Array` of on/off pixels), if you want to draw it somewhere else.

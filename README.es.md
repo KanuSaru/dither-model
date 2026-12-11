@@ -83,6 +83,17 @@ m.state; // { yaw, pitch, loaded }
 m.destroy();
 ```
 
+### Guárdalo como PNG
+
+`snapshot()` da un PNG del cuadro en pantalla, en píxeles enteros para que se vea nítido:
+
+```js
+const png = await m.snapshot();                                        // como en pantalla
+const big = await m.snapshot({ scale: 8, ink: "#111", background: "#fff" }); // cualquier tamaño y colores
+```
+
+La etiqueta también lo tiene: `document.querySelector("dither-model").snapshot()`. Para el componente de React, pasa su canvas a la función exportada `snapshot(canvas, opciones)` (ahí `scale` es 1 por defecto).
+
 La etiqueta `<dither-model>` dice lo mismo con eventos que suben por el documento: `dither-model:load` (con `{ credit, license }` como `detail`) y `dither-model:error` (con el error).
 
 También se exportan `parseSTL`, `simplify`, `encodeModel`, `decodeModel`, `prepare` y `renderFrame` (pura; devuelve un `Uint8Array` de píxeles encendidos o apagados), por si quieres dibujarlo en otro lado.

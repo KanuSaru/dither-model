@@ -5,6 +5,7 @@ import { parseSTL } from "./stl.js";
 import { simplify } from "./simplify.js";
 import { decodeModel, meshFromPositions } from "./format.js";
 import { prepare, renderFrame, darkBoxes, lightFrom } from "./render.js";
+import { snapshot } from "./snapshot.js";
 
 const DEG = Math.PI / 180;
 const DEFAULTS = {
@@ -185,6 +186,7 @@ export function createModel(container, options = {}) {
   let loading = 0;
   function load() {
     const ticket = ++loading;
+    state.err = null;
     const got = o.model ? Promise.resolve(o.model) : o.src ? loadModel(o.src, o) : Promise.resolve(null);
     return got.then(
       (model) => {
@@ -211,17 +213,27 @@ export function createModel(container, options = {}) {
 
   size();
   const ready = load();
+  let latest = ready; // the load in progress, or the last one (a new src starts another)
 
   return {
     ready,
     canvas,
     get state() { return { yaw: state.yaw / DEG, pitch: state.pitch / DEG, loaded: !!state.prep }; },
+    /** A PNG of the frame on screen, at its on-screen size unless `scale` says otherwise. */
+    async snapshot(opts = {}) {
+      // a new src that's still loading is what should be saved, even one set while waiting
+      for (let seen; seen !== latest; ) await (seen = latest);
+      if (state.err) throw state.err; // the newest file couldn't be loaded: don't save the one before it
+      if (!state.prep) throw new Error("dither-model: there's no model to save yet");
+      draw();
+      return snapshot(canvas, { ...opts, scale: opts.scale ?? o.pixelSize });
+    },
     update(next = {}) {
       const before = o;
       o = { ...o, ...clean(next) };
       if (next.yaw !== undefined && next.yaw !== before.yaw) state.yaw = o.yaw * DEG;
       if (next.pitch !== undefined && next.pitch !== before.pitch) state.pitch = o.pitch * DEG;
-      if (o.src !== before.src || o.model !== before.model || o.triangles !== before.triangles) return load();
+      if (o.src !== before.src || o.model !== before.model || o.triangles !== before.triangles) return (latest = load());
       if (state.model && (JSON.stringify(o.orient) !== JSON.stringify(before.orient) || JSON.stringify(o.dark) !== JSON.stringify(before.dark) || JSON.stringify(o.light) !== JSON.stringify(before.light))) setup();
       else { draw(); wake(); }
       return ready;
