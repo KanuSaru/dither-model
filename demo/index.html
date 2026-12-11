@@ -1,65 +1,257 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>dither-model demo</title>
-    <style>
-      body { margin: 0; padding: 32px 16px; background: #0d0d0c; color: #e7e2d6; font: 16px/1.5 system-ui, sans-serif; }
-      main { max-width: 34rem; margin: 0 auto; display: grid; gap: 1.5rem; }
-      h1 { font-size: 1.25rem; margin: 0; }
-      p { margin: 0; }
-      .box { border: 1px solid #2b2a26; background: #131312; padding: 1rem; display: grid; gap: .75rem; justify-items: center; }
-      .small { font-size: .8125rem; color: #918c81; justify-self: start; }
-      .light { background: #f4f1ea; color: #1b1a17; border-color: #d8d3c7; }
-      .drop { border-style: dashed; min-height: 10rem; align-content: center; text-align: center; color: #918c81; }
-      .drop.over { border-color: #7390ff; }
-      a { color: inherit; }
-    </style>
-  </head>
-  <body>
-    <main>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dither-model: any STL as 1-bit pixel art</title>
+<meta name="description" content="Any STL as 1-bit dithered pixel art that turns slowly and can be dragged. A tag for any web page, a React component, and a CLI.">
+<link rel="stylesheet" href="kit.css">
+<style>
+  .kit-stage dither-model { max-width: 100%; }
+  .credit { font-size: 0.8125rem; color: var(--ash); }
+  .credit a { color: var(--ash); }
+  .save { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+  .save select { font: 0.8125rem var(--mono); color: var(--bone); background: var(--ground); border: 1px solid var(--rule); padding: 0.45rem 0.4rem; }
+  .light-stage { background: #f4f1ea; color: #1b1a17; border-color: #d8d3c7; }
+  .uses { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; max-width: 48rem; }
+  .uses h3 { margin: 0 0 0.6rem; font: 700 1rem var(--mono); }
+  .uses p { margin-top: 0.75rem; font-size: 0.875rem; color: var(--ash); }
+</style>
+</head>
+<body>
+<header id="kit-bar"></header>
+
+<main>
+  <section class="wrap kit-hero">
+    <div class="kit-stage" id="hero-stage">
+      <dither-model id="hero" src="../examples/steam-deck/steam-deck.json" width="440" height="230" pixel-size="2"
+        dark="-87 -53.5 -1.5 87 53.5 0.5" label="Steam Deck, turning slowly"></dither-model>
+    </div>
+    <div class="kit-intro">
       <h1>dither-model</h1>
-      <p>Any STL as 1-bit pixel art. Drag it to turn it.</p>
-
-      <div class="box">
-        <dither-model
-          src="../examples/steam-deck/steam-deck.json"
-          width="400" height="200" pixel-size="2"
-          dark="-87 -53.5 -1.5 87 53.5 0.5"
-          label="Steam Deck, turning slowly"></dither-model>
-        <p class="small">
-          3D model: <a href="https://gitlab.steamos.cloud/SteamHardware/SteamDeck">Steam Deck CAD</a> by Valve,
-          <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, simplified.
-        </p>
+      <p class="kit-pitch" data-t="pitch">Any STL as 1-bit pixel art. It turns slowly; drag it, or use the arrow keys, to look around.</p>
+      <p class="muted" data-t="pitch2">A tag for any web page, a React component, and a CLI that shrinks a CAD file to a few hundred KB.</p>
+      <div class="kit-actions">
+        <span class="kit-install"><code>npm i dither-model</code></span>
+        <a href="https://github.com/KanuSaru/dither-model">GitHub</a>
+        <a href="https://www.npmjs.com/package/dither-model">npm</a>
       </div>
+      <p class="credit"><span data-t="model">3D model:</span> <a href="https://gitlab.steamos.cloud/SteamHardware/SteamDeck">Steam Deck CAD</a> <span data-t="by">by Valve</span>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, <span data-t="simplified">simplified</span>.</p>
+    </div>
+  </section>
 
-      <div class="box light">
-        <dither-model src="../examples/steam-deck/steam-deck.json" width="240" height="120" pixel-size="3" spin="0" yaw="0" pitch="0"
-          dark="-87 -53.5 -1.5 87 53.5 0.5" label="Steam Deck, from the front"></dither-model>
-        <p class="small">Still, bigger pixels, on a light background. The ink is the text color.</p>
+  <section class="kit-section" id="play">
+    <div class="wrap">
+      <div class="kit-head">
+        <h2><span class="n">01</span><span data-t="playTitle">Make it yours</span></h2>
+        <p class="muted" data-t="playText">Turn the knobs, drop in your own STL, save what you see as a PNG.</p>
       </div>
+      <div class="kit-play">
+        <div id="controls"></div>
+        <div class="kit-preview">
+          <div class="kit-stage" id="play-stage">
+            <dither-model id="model" src="../examples/steam-deck/steam-deck.json" width="440" height="240"
+              dark="-87 -53.5 -1.5 87 53.5 0.5" label="Steam Deck"></dither-model>
+          </div>
+          <div class="save">
+            <button type="button" class="kit-btn solid" id="save" data-t="save">Save PNG</button>
+            <select id="scale" data-t-label="scaleLabel">
+              <option value="">1× (as on screen)</option>
+              <option value="4">4×</option>
+              <option value="8">8×</option>
+            </select>
+            <label class="kit-check"><input type="checkbox" id="clear" checked> <span data-t="clear">Transparent background</span></label>
+          </div>
+          <label class="kit-drop" id="drop">
+            <span data-t="drop">Drop an STL here, or click to pick one. It never leaves your browser.</span>
+            <input type="file" accept=".stl,model/stl" hidden>
+          </label>
+          <div id="code"></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-      <label class="box drop" id="drop">
-        <span>Drop an STL here (or click to pick one). It stays in your browser.</span>
-        <input type="file" accept=".stl" hidden />
-      </label>
-    </main>
-    <script src="../dist/dither-model.js"></script>
-    <script>
-      const drop = document.getElementById("drop");
-      let shown = null;
-      async function show(file) {
-        const { parseSTL, simplify, encodeModel, decodeModel, createModel } = window.DitherModel;
-        const model = decodeModel(encodeModel(simplify(parseSTL(await file.arrayBuffer()), { triangles: 9000 })));
-        shown?.destroy();
-        drop.querySelector("span").textContent = file.name;
-        shown = createModel(drop, { model, width: 400, height: 240, label: file.name });
-      }
-      drop.querySelector("input").addEventListener("change", (e) => e.target.files[0] && show(e.target.files[0]));
-      drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
-      drop.addEventListener("dragleave", () => drop.classList.remove("over"));
-      drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) show(f); });
-    </script>
-  </body>
+  <section class="kit-section">
+    <div class="wrap">
+      <div class="kit-head">
+        <h2><span class="n">02</span><span data-t="useTitle">Use it</span></h2>
+        <p class="muted" data-t="useText">An STL works as it is, simplified in the browser. For big CAD files, the CLI makes a small JSON once.</p>
+      </div>
+      <div class="uses">
+        <div><h3 data-t="cli">Shrink a model</h3><div id="use-cli" data-name="Terminal" data-mode="sh"></div></div>
+        <div><h3 data-t="anyPage">Any web page</h3><div id="use-html" data-name="HTML" data-mode="html"></div></div>
+        <div><h3>React</h3><div id="use-react" data-name="React" data-mode="js"></div><p data-t="react">Client only; works in Next.js.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="kit-foot"><div class="wrap">
+  <p><span data-t="made">Made by</span> <a href="https://erickdonado.com">Kanu</a> · MIT · <a href="https://github.com/KanuSaru/dither-model">GitHub</a> · <a href="https://www.npmjs.com/package/dither-model">npm</a></p>
+</div></footer>
+
+<script src="kit.js"></script>
+<script src="../dist/dither-model.js"></script>
+<script>
+  const T = {
+    en: {
+      title: "dither-model: any STL as 1-bit pixel art",
+      pitch: "Any STL as 1-bit pixel art. It turns slowly; drag it, or use the arrow keys, to look around.",
+      pitch2: "A tag for any web page, a React component, and a CLI that shrinks a CAD file to a few hundred KB.",
+      model: "3D model:", by: "by Valve", simplified: "simplified",
+      playTitle: "Make it yours", playText: "Turn the knobs, drop in your own STL, save what you see as a PNG.",
+      save: "Save PNG", scaleLabel: "PNG size", clear: "Transparent background",
+      drop: "Drop an STL here, or click to pick one. It never leaves your browser.",
+      notStl: "That file couldn't be read as an STL.",
+      useTitle: "Use it", useText: "An STL works as it is, simplified in the browser. For big CAD files, the CLI makes a small JSON once.",
+      cli: "Shrink a model", anyPage: "Any web page", react: "Client only; works in Next.js.", made: "Made by",
+    },
+    es: {
+      title: "dither-model: cualquier STL como pixel art de 1 bit",
+      pitch: "Cualquier STL como pixel art de 1 bit. Gira despacio; arrástralo, o usa las flechas, para verlo por todos lados.",
+      pitch2: "Una etiqueta para cualquier página web, un componente de React y una CLI que reduce un archivo CAD a unos cientos de KB.",
+      model: "Modelo 3D:", by: "de Valve", simplified: "simplificado",
+      playTitle: "Hazlo tuyo", playText: "Mueve los controles, suelta tu propio STL, guarda lo que ves como PNG.",
+      save: "Guardar PNG", scaleLabel: "Tamaño del PNG", clear: "Fondo transparente",
+      drop: "Suelta un STL aquí, o haz clic para elegir uno. Nunca sale de tu navegador.",
+      notStl: "Ese archivo no se pudo leer como STL.",
+      useTitle: "Úsalo", useText: "Un STL funciona tal cual, simplificado en el navegador. Para archivos CAD grandes, la CLI hace una vez un JSON pequeño.",
+      cli: "Reducir un modelo", anyPage: "Cualquier página web", react: "Solo en el cliente; funciona en Next.js.", made: "Hecho por",
+    },
+  };
+  Kit.bar("dither-model");
+  Kit.translate(T);
+  const t = (k) => T[Kit.lang][k];
+  const $ = (id) => document.getElementById(id);
+
+  // the models fit the stage on small screens
+  const fit = (el, stage, w, h) => {
+    const room = Math.min(w, stage.clientWidth - 32);
+    el.setAttribute("width", String(Math.round(room)));
+    el.setAttribute("height", String(Math.round((room * h) / w)));
+  };
+  fit($("hero"), $("hero-stage"), 440, 230);
+  addEventListener("resize", () => fit($("hero"), $("hero-stage"), 440, 230));
+
+  // ---- playground
+  const model = $("model");
+  const stage = $("play-stage");
+  let file = { src: "steam-deck.json", dark: "-87 -53.5 -1.5 87 53.5 0.5" };
+  const LOOKS = [
+    { value: "night", swatch: "#e7e2d6", ink: "", light: false, label: { en: "Bone on night", es: "Hueso sobre noche" } },
+    { value: "blue", swatch: "#7390ff", ink: "#7390ff", light: false, label: { en: "Blue", es: "Azul" } },
+    { value: "amber", swatch: "#e8b04f", ink: "#e8b04f", light: false, label: { en: "Amber", es: "Ámbar" } },
+    { value: "paper", swatch: "#f4f1ea", ink: "#1b1a17", light: true, label: { en: "Ink on paper", es: "Tinta sobre papel" } },
+    { value: "riso", swatch: "#ff6f61", ink: "#d8402f", light: true, label: { en: "Red on paper", es: "Rojo sobre papel" } },
+  ];
+  const look = (v) => LOOKS.find((l) => l.value === v);
+  let state, panel;
+  const size = () => [Number(model.getAttribute("width")), Number(model.getAttribute("height"))];
+  const pairs = () => [
+    ["src", file.src],
+    ["width", size()[0]],
+    ["height", size()[1]],
+    ["pixel-size", state.pixel, 2],
+    ["spin", state.spin, 24],
+    ["yaw", state.yaw, -25],
+    ["pitch", state.pitch, 18],
+    ["zoom", state.zoom, 0.95],
+    ["ambient", state.ambient, 0.08],
+    ["edges", state.edges ? true : "false", true],
+    ["outline", state.outline ? true : "false", true],
+    ["draggable", state.draggable ? true : "false", true],
+    ["dark", file.dark || null],
+  ];
+  const style = () => (look(state.look).ink ? ` style="color: ${look(state.look).ink}"` : "");
+  const camel = (k) => k.replace(/-(\w)/g, (_, c) => c.toUpperCase());
+  const jsx = () =>
+    pairs()
+      .filter(([k, v, def]) => v !== def && v != null && k !== "dark")
+      .map(([k, v]) => (v === true ? ` ${camel(k)}` : v === "false" ? ` ${camel(k)}={false}` : typeof v === "number" ? ` ${camel(k)}={${v}}` : ` ${camel(k)}="${v}"`))
+      .join("") + (file.dark ? ` dark={[[${file.dark.split(" ").join(", ")}]]}` : "") + (look(state.look).ink ? ` style={{ color: "${look(state.look).ink}" }}` : "");
+  function apply() {
+    // every attribute is set, never removed: a removed one would keep its last value
+    model.setAttribute("pixel-size", state.pixel);
+    model.setAttribute("spin", state.spin);
+    model.setAttribute("yaw", state.yaw);
+    model.setAttribute("pitch", state.pitch);
+    model.setAttribute("zoom", state.zoom);
+    model.setAttribute("ambient", state.ambient);
+    model.setAttribute("edges", String(state.edges));
+    model.setAttribute("outline", String(state.outline));
+    model.setAttribute("draggable", String(state.draggable));
+    model.setAttribute("dark", file.dark || "");
+    const l = look(state.look);
+    stage.classList.toggle("light-stage", l.light);
+    model.style.color = l.ink;
+    panel?.refresh();
+  }
+  state = Kit.controls($("controls"), [
+    { key: "look", label: { en: "Look", es: "Estilo" }, type: "swatches", value: "night", options: LOOKS },
+    { key: "spin", label: { en: "Seconds per turn (0 = still)", es: "Segundos por vuelta (0 = quieto)" }, type: "range", min: 0, max: 60, step: 2, value: 24 },
+    { key: "pixel", label: { en: "Pixel size", es: "Tamaño de píxel" }, type: "range", min: 1, max: 5, value: 2 },
+    { key: "yaw", label: { en: "Turned", es: "Girado" }, type: "range", min: -180, max: 180, step: 5, value: -25, format: (v) => `${v}°` },
+    { key: "pitch", label: { en: "Tilted", es: "Inclinado" }, type: "range", min: -60, max: 60, step: 2, value: 18, format: (v) => `${v}°` },
+    { key: "zoom", label: { en: "Zoom", es: "Zoom" }, type: "range", min: 0.5, max: 1.4, step: 0.05, value: 0.95 },
+    { key: "ambient", label: { en: "Light in the shadows", es: "Luz en las sombras" }, type: "range", min: 0, max: 0.5, step: 0.02, value: 0.08 },
+    { key: "edges", label: { en: "Fold lines", es: "Líneas de pliegue" }, type: "check", value: true },
+    { key: "outline", label: { en: "Outline", es: "Contorno" }, type: "check", value: true },
+    { key: "draggable", label: { en: "Drag to turn", es: "Arrastrar para girar" }, type: "check", value: true },
+  ], (s) => {
+    state = s;
+    apply();
+  });
+  panel = Kit.codePanel($("code"), [
+    { name: "HTML", mode: "html", code: () => `<dither-model${Kit.attrs(pairs())}${style()}></dither-model>` },
+    { name: "React", mode: "js", code: () => `<DitherModel${jsx()} />` },
+  ]);
+  fit(model, stage, 440, 240);
+  addEventListener("resize", () => (fit(model, stage, 440, 240), panel.refresh()));
+
+  // save what's on screen
+  $("save").addEventListener("click", async () => {
+    const scale = Number($("scale").value) || undefined;
+    const l = look(state.look);
+    const background = $("clear").checked ? undefined : l.light ? "#f4f1ea" : "#0f0f0e";
+    const png = await model.snapshot({ scale, background });
+    const a = Kit.h("a", { href: URL.createObjectURL(png), download: `${file.src.replace(/\.[^.]+$/, "")}.png` });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+  });
+
+  // your own STL
+  const drop = $("drop");
+  let blob = null;
+  function show(f) {
+    if (blob) URL.revokeObjectURL(blob);
+    blob = URL.createObjectURL(f);
+    file = { src: f.name, dark: "" };
+    model.setAttribute("label", f.name);
+    model.setAttribute("dark", "");
+    model.setAttribute("src", blob);
+    drop.querySelector("span").textContent = f.name;
+    panel.refresh();
+  }
+  model.addEventListener("dither-model:error", () => (drop.querySelector("span").textContent = t("notStl")));
+  drop.querySelector("input").addEventListener("change", (e) => e.target.files[0] && show(e.target.files[0]));
+  drop.addEventListener("dragover", (e) => (e.preventDefault(), drop.classList.add("over")));
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", (e) => {
+    e.preventDefault();
+    drop.classList.remove("over");
+    if (e.dataTransfer.files[0]) show(e.dataTransfer.files[0]);
+  });
+
+  // ---- use it
+  Kit.codePanel($("use-cli"), `npx dither-model thing.stl -o thing.json --credit "Me" --license "CC BY 4.0"`);
+  Kit.codePanel($("use-html"), `<script src="https://cdn.jsdelivr.net/npm/dither-model@1/dist/dither-model.js"><\/script>
+<dither-model src="thing.json" width="320" height="160"></dither-model>`);
+  Kit.codePanel($("use-react"), `import { DitherModel } from "dither-model/react";
+
+<DitherModel src="/thing.json" width={320} height={160} />`);
+</script>
+</body>
 </html>
