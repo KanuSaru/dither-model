@@ -5,15 +5,21 @@
 //   import { DitherModel } from "dither-model/react";
 //   <DitherModel src="/models/thing.json" width={240} height={120} label="A thing" />
 
-import { createElement, useEffect, useRef } from "react";
+import { createElement, useEffect, useInsertionEffect, useRef } from "react";
 import { createModel } from "./model.js";
 
 const KEYS = ["src", "model", "width", "height", "pixelSize", "spin", "yaw", "pitch", "orient", "zoom", "ambient", "edges", "outline", "dark", "light", "draggable", "label", "triangles"];
 
 export function DitherModel(props) {
-  const { className, style, onLoad } = props;
+  const { className, style } = props;
   const box = useRef(null);
   const inst = useRef(null);
+  // the latest handlers, so a new function on each render doesn't need a new model;
+  // kept once the render is committed, and before any other effect could need them
+  const on = useRef({});
+  useInsertionEffect(() => {
+    on.current = { load: props.onLoad, error: props.onError };
+  });
   const opts = {};
   for (const k of KEYS) if (props[k] !== undefined) opts[k] = props[k];
   const { model, ...plain } = opts;
@@ -21,9 +27,15 @@ export function DitherModel(props) {
 
   useEffect(() => {
     inst.current = createModel(box.current, { ...JSON.parse(key), model });
-    // ready also settles when the file can't be loaded: onLoad is only for a model on screen
-    inst.current.ready.then(() => inst.current?.state.loaded && onLoad?.());
+    // the model says when a file is on screen, or couldn't be loaded; each new src says it again
+    const { canvas } = inst.current;
+    const loaded = (e) => on.current.load?.(e.detail);
+    const failed = (e) => on.current.error?.(e.detail);
+    canvas.addEventListener("dither-model:load", loaded);
+    canvas.addEventListener("dither-model:error", failed);
     return () => {
+      canvas.removeEventListener("dither-model:load", loaded);
+      canvas.removeEventListener("dither-model:error", failed);
       inst.current?.destroy();
       inst.current = null;
     };

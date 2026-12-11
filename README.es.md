@@ -27,7 +27,7 @@ npx dither-model cosa.stl -o cosa.json
 | `--cell` | En vez de eso: une todo lo que esté más cerca que esto, en las unidades del archivo |
 | `--credit`, `--license` | Se guardan dentro del archivo, para que el crédito viaje con el modelo |
 
-Funcionan los STL binarios y ASCII. Un `.stl` sin convertir también sirve directamente como `src` (se simplifica en el navegador del visitante), pero un archivo convertido carga mucho más rápido.
+Funcionan los STL binarios y ASCII. Un archivo que no existe, una opción mal escrita o un número que no es número lo detienen con un mensaje que dice cuál. Un `.stl` sin convertir también sirve directamente como `src` (se simplifica en el navegador del visitante), pero un archivo convertido carga mucho más rápido.
 
 ## 2. Ponlo en una página
 
@@ -69,6 +69,8 @@ import { DitherModel } from "dither-model/react";
 <DitherModel src="/models/cosa.json" width={240} height={120} spin={20} label="Mi cosa" />
 ```
 
+`onLoad` se llama cuando el modelo está en pantalla, con su `{ credit, license }`, y otra vez cada vez que carga un `src`, `model` o `triangles` nuevo. Un objeto `model` creado durante el render (`model={decodeModel(json)}`) es un modelo nuevo cada vez: créalo una sola vez, fuera del componente o con `useMemo`. `onError` se llama con el motivo cuando el archivo no se puede cargar o no es un modelo.
+
 ## Sin framework
 
 ```js
@@ -80,6 +82,8 @@ m.update({ spin: 0, yaw: 0 });
 m.state; // { yaw, pitch, loaded }
 m.destroy();
 ```
+
+La etiqueta `<dither-model>` dice lo mismo con eventos que suben por el documento: `dither-model:load` (con `{ credit, license }` como `detail`) y `dither-model:error` (con el error).
 
 También se exportan `parseSTL`, `simplify`, `encodeModel`, `decodeModel`, `prepare` y `renderFrame` (pura; devuelve un `Uint8Array` de píxeles encendidos o apagados), por si quieres dibujarlo en otro lado.
 

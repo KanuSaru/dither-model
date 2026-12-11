@@ -75,15 +75,24 @@ test("<DitherModel> loads once per file, calls onLoad, updates and unmounts clea
   let loads = 0;
   let loaded;
   const first = new Promise((r) => (loaded = r));
-  const onLoad = () => (loads++, loaded());
+  let info;
+  const onLoad = (i) => (loads++, (info = i), loaded());
   await act(() => root.render(createElement(DitherModel, { src: "/models/tetra.json?react", width: 100, height: 50, onLoad })));
   await act(() => first);
   assert.equal(loads, 1);
+  assert.deepEqual(info, { credit: "Test shape", license: "CC0" });
   assert.equal(box.querySelector("canvas").style.width, "100px");
 
   await act(() => root.render(createElement(DitherModel, { src: "/models/tetra.json?react", width: 160, height: 50, onLoad })));
   assert.equal(box.querySelector("canvas").style.width, "160px");
   assert.equal(requests.filter((u) => u.includes("?react")).length, 1, "the same file isn't fetched again");
+
+  // a new src loads and says so again, to the newest handler
+  let again;
+  const second = new Promise((r) => (again = r));
+  await act(() => root.render(createElement(DitherModel, { src: "/models/tetra.json?react2", width: 160, height: 50, onLoad: () => again() })));
+  await act(() => second);
+  assert.equal(loads, 1, "the old handler isn't called");
 
   await act(() => root.unmount());
   assert.equal(box.innerHTML, "");
@@ -104,6 +113,24 @@ test("<DitherModel> doesn't call onLoad when the file can't be loaded", async ()
     await act(() => error);
     await act(() => tick(0)); // ready's own callbacks run just after the error
     assert.equal(loads, 0);
+    await act(() => root.unmount());
+  } finally {
+    console.warn = warn;
+  }
+});
+
+test("<DitherModel> calls onError with the reason when the file can't be loaded", async () => {
+  const box = document.createElement("div");
+  document.body.append(box);
+  const root = createRoot(box);
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    let reported;
+    const got = new Promise((r) => (reported = r));
+    await act(() => root.render(createElement(DitherModel, { src: "/models/missing.json", onError: (err) => reported(err) })));
+    const err = await act(() => got);
+    assert.match(String(err.message), /answered 404/);
     await act(() => root.unmount());
   } finally {
     console.warn = warn;
