@@ -46,11 +46,22 @@ export interface ModelOptions {
   triangles?: number;
 }
 
+export interface SnapshotOptions {
+  /** Screen pixels per model pixel, a whole number up to 16. Default: the model's pixelSize (as on screen); 1 from snapshot() */
+  scale?: number;
+  /** Any CSS color for the lit pixels. Default: the ink on screen */
+  ink?: string;
+  /** Any CSS color behind them. Default: transparent */
+  background?: string;
+}
+
 export interface ModelHandle {
   ready: Promise<void>;
   canvas: HTMLCanvasElement;
   readonly state: { yaw: number; pitch: number; loaded: boolean };
   update(options: ModelOptions): Promise<void>;
+  /** A PNG of the frame on screen */
+  snapshot(options?: SnapshotOptions): Promise<Blob>;
   destroy(): void;
 }
 
@@ -62,7 +73,13 @@ export function prepare(model: Model, opts?: { orient?: number[] }): object;
 export function renderFrame(prepared: object, view: { yaw: number; pitch: number }, opts: object, buffers?: object): Uint8Array;
 export function createModel(container: HTMLElement, options?: ModelOptions): ModelHandle;
 export function loadModel(src: string, opts?: { triangles?: number }): Promise<Model>;
+/** A PNG of what a model's canvas shows right now (for the React component: the canvas inside it) */
+export function snapshot(canvas: HTMLCanvasElement, options?: SnapshotOptions): Promise<Blob>;
+/** Pure: w×h RGBA pixels made `scale` times bigger, lit pixels in `ink`, the rest in `background` ([r, g, b, a]) */
+export function scalePixels(src: ArrayLike<number>, w: number, h: number, scale: number, ink?: number[] | null, background?: number[] | null): Uint8ClampedArray;
 export class DitherModelElement extends HTMLElement {
   readonly model: ModelHandle | null;
+  /** A PNG of what it shows */
+  snapshot(options?: SnapshotOptions): Promise<Blob>;
 }
 export function defineDitherModel(name?: string): void;

@@ -25,9 +25,14 @@ export class DitherModelElement extends Base {
     this._model?.update(this.options());
   }
 
-  /** The live model: `.ready`, `.state`, `.update()`. */
+  /** The live model: `.ready`, `.state`, `.update()`, `.snapshot()`. */
   get model() {
     return this._model;
+  }
+
+  /** A PNG of what it shows: `{ scale, ink, background }`, all optional. */
+  snapshot(opts) {
+    return this._model ? this._model.snapshot(opts) : Promise.reject(new Error("dither-model: not on the page"));
   }
 
   options() {
