@@ -159,6 +159,7 @@
     ["pitch", state.pitch, 18],
     ["zoom", state.zoom, 0.95],
     ["ambient", state.ambient, 0.08],
+    ["orient", `${state.ox} ${state.oy} ${state.oz}`, "0 0 0"],
     ["edges", state.edges ? true : "false", true],
     ["outline", state.outline ? true : "false", true],
     ["draggable", state.draggable ? true : "false", true],
@@ -168,9 +169,9 @@
   const camel = (k) => k.replace(/-(\w)/g, (_, c) => c.toUpperCase());
   const jsx = () =>
     pairs()
-      .filter(([k, v, def]) => v !== def && v != null && k !== "dark")
+      .filter(([k, v, def]) => v !== def && v != null && k !== "dark" && k !== "orient")
       .map(([k, v]) => (v === true ? ` ${camel(k)}` : v === "false" ? ` ${camel(k)}={false}` : typeof v === "number" ? ` ${camel(k)}={${v}}` : ` ${camel(k)}="${v}"`))
-      .join("") + (file.dark ? ` dark={[[${file.dark.split(" ").join(", ")}]]}` : "") + (look(state.look).ink ? ` style={{ color: "${look(state.look).ink}" }}` : "");
+      .join("") + (state.ox || state.oy || state.oz ? ` orient={[${state.ox}, ${state.oy}, ${state.oz}]}` : "") + (file.dark ? ` dark={[[${file.dark.split(" ").join(", ")}]]}` : "") + (look(state.look).ink ? ` style={{ color: "${look(state.look).ink}" }}` : "");
   function apply() {
     // every attribute is set, never removed: a removed one would keep its last value
     model.setAttribute("pixel-size", state.pixel);
@@ -179,6 +180,7 @@
     model.setAttribute("pitch", state.pitch);
     model.setAttribute("zoom", state.zoom);
     model.setAttribute("ambient", state.ambient);
+    model.setAttribute("orient", `${state.ox} ${state.oy} ${state.oz}`);
     model.setAttribute("edges", String(state.edges));
     model.setAttribute("outline", String(state.outline));
     model.setAttribute("draggable", String(state.draggable));
@@ -196,6 +198,10 @@
     { key: "pitch", label: { en: "Tilted", es: "Inclinado" }, type: "range", min: -60, max: 60, step: 2, value: 18, format: (v) => `${v}°` },
     { key: "zoom", label: { en: "Zoom", es: "Zoom" }, type: "range", min: 0.5, max: 1.4, step: 0.05, value: 0.95 },
     { key: "ambient", label: { en: "Light in the shadows", es: "Luz en las sombras" }, type: "range", min: 0, max: 0.5, step: 0.02, value: 0.08 },
+    // most STLs are Z-up and come out lying down: these turn the file itself, before the view
+    { key: "ox", label: { en: "Turn the file around x", es: "Girar el archivo en x" }, type: "range", min: -90, max: 180, step: 90, value: 0, format: (v) => `${v}°` },
+    { key: "oy", label: { en: "Turn the file around y", es: "Girar el archivo en y" }, type: "range", min: -90, max: 180, step: 90, value: 0, format: (v) => `${v}°` },
+    { key: "oz", label: { en: "Turn the file around z", es: "Girar el archivo en z" }, type: "range", min: -90, max: 180, step: 90, value: 0, format: (v) => `${v}°` },
     { key: "edges", label: { en: "Fold lines", es: "Líneas de pliegue" }, type: "check", value: true },
     { key: "outline", label: { en: "Outline", es: "Contorno" }, type: "check", value: true },
     { key: "draggable", label: { en: "Drag to turn", es: "Arrastrar para girar" }, type: "check", value: true },
@@ -229,6 +235,12 @@
   let dropSays = null;
   const say = (v) => ((dropSays = v), ($("drop-text").textContent = v === "drop" || v === "notStl" ? t(v) : v));
   Kit.onLang(() => say(dropSays ?? "drop"));
+  // moves the orient controls, so the sliders, the model and the code agree
+  const orient = (x, y, z) =>
+    [["ox", x], ["oy", y], ["oz", z]].forEach(([k, v]) => {
+      $(`kit-${k}`).value = v;
+      $(`kit-${k}`).dispatchEvent(new Event("input"));
+    });
   let blob = null;
   function show(f) {
     if (blob) URL.revokeObjectURL(blob);
@@ -237,6 +249,7 @@
     model.setAttribute("label", f.name);
     model.setAttribute("dark", "");
     model.setAttribute("src", blob);
+    orient(-90, 0, 0); // a guess that stands most STLs up
     say(f.name);
     panel.refresh();
   }
@@ -248,6 +261,7 @@
     model.setAttribute("label", "Steam Deck");
     model.setAttribute("dark", DECK.dark);
     model.setAttribute("src", "../examples/steam-deck/steam-deck.json");
+    orient(0, 0, 0);
     panel.refresh();
   });
   drop.querySelector("input").addEventListener("change", (e) => e.target.files[0] && show(e.target.files[0]));
