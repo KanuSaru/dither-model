@@ -4,7 +4,7 @@
 
 [English](README.md) · Español
 
-Pruébalo en vivo, o suelta ahí tu propio STL: **[spin.erickdonado.com](https://spin.erickdonado.com)**
+Pruébalo en vivo, o suelta ahí tu propio STL: **[spin.erickdonado.com](https://spin.erickdonado.com/es/)**
 
 Cualquier STL como pixel art de 1 bit, girando despacio en tu página. Arrástralo (o usa las flechas) para girarlo tú.
 
@@ -127,7 +127,7 @@ El fondo queda transparente.
 
 ## Pruébalo
 
-La demo está en [spin.erickdonado.com](https://spin.erickdonado.com). Puedes soltar ahí tu propio STL; se queda en tu navegador. Para correrla en tu computador, sirve el repositorio (`npx serve .`) y abre `/demo/`.
+La demo está en [spin.erickdonado.com](https://spin.erickdonado.com/es/). Puedes soltar ahí tu propio STL; se queda en tu navegador. Para correrla en tu computador, sirve el repositorio (`npx serve .`) y abre `/demo/`.
 
 ## Licencia
 
