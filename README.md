@@ -52,6 +52,7 @@ Binary and ASCII STL both work. A missing file, a mistyped flag or a number that
 | `ambient` | `0.08` | Light on surfaces facing away, 0–1 |
 | `light` | `-0.4 0.55 0.75` | Light direction: x right, y up, z toward you |
 | `draggable` | `true` | Drag and arrow keys |
+| `sensitivity` | `1` | How far a drag turns it: `2` is twice as far, `0.5` half. Arrow keys always turn 15° |
 | `label` | | What it shows, for screen readers |
 | `triangles` | `9000` | For a raw `.stl` only |
 

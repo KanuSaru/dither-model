@@ -164,6 +164,7 @@
     ["edges", state.edges ? true : "false", true],
     ["outline", state.outline ? true : "false", true],
     ["draggable", state.draggable ? true : "false", true],
+    ["sensitivity", state.draggable ? state.sensitivity : 1, 1],
     ["dark", file.dark || null],
   ];
   const style = () => (look(state.look).ink ? ` style="color: ${look(state.look).ink}"` : "");
@@ -185,6 +186,7 @@
     model.setAttribute("edges", String(state.edges));
     model.setAttribute("outline", String(state.outline));
     model.setAttribute("draggable", String(state.draggable));
+    model.setAttribute("sensitivity", state.sensitivity);
     model.setAttribute("dark", file.dark || "");
     const l = look(state.look);
     stage.classList.toggle("light-stage", l.light);
@@ -206,6 +208,7 @@
     { key: "edges", label: { en: "Fold lines", es: "Líneas de pliegue" }, type: "check", value: true },
     { key: "outline", label: { en: "Outline", es: "Contorno" }, type: "check", value: true },
     { key: "draggable", label: { en: "Drag to turn", es: "Arrastrar para girar" }, type: "check", value: true },
+    { key: "sensitivity", label: { en: "Drag sensitivity", es: "Sensibilidad al arrastrar" }, type: "range", min: 0.25, max: 3, step: 0.25, value: 1, format: (v) => `${v}×` },
   ], (s) => {
     state = s;
     apply();

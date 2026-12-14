@@ -52,6 +52,7 @@ Funcionan los STL binarios y ASCII. Un archivo que no existe, una opción mal es
 | `ambient` | `0.08` | Luz en las caras que miran hacia atrás, de 0 a 1 |
 | `light` | `-0.4 0.55 0.75` | Dirección de la luz: x a la derecha, y hacia arriba, z hacia ti |
 | `draggable` | `true` | Arrastrar y flechas del teclado |
+| `sensitivity` | `1` | Cuánto gira al arrastrarlo: `2` el doble, `0.5` la mitad. Las flechas siempre giran 15° |
 | `label` | | Lo que muestra, para lectores de pantalla |
 | `triangles` | `9000` | Solo para un `.stl` sin convertir |
 

@@ -2,7 +2,7 @@
 
 import { createModel } from "./model.js";
 
-const ATTRS = ["src", "width", "height", "pixel-size", "spin", "yaw", "pitch", "orient", "zoom", "ambient", "edges", "outline", "dark", "light", "draggable", "label", "triangles"];
+const ATTRS = ["src", "width", "height", "pixel-size", "spin", "yaw", "pitch", "orient", "zoom", "ambient", "edges", "outline", "dark", "light", "draggable", "sensitivity", "label", "triangles"];
 const Base = typeof HTMLElement === "undefined" ? class {} : HTMLElement;
 // draggable="true" is also HTML's own attribute, which makes the browser drag a picture of the
 // element instead of letting the model turn: the tag uses the name, so it turns that drag off
@@ -73,6 +73,7 @@ export class DitherModelElement extends Base {
       dark,
       light: list("light"),
       draggable: flag("draggable"),
+      sensitivity: num("sensitivity"),
       label: this.getAttribute("label") || undefined,
       triangles: num("triangles"),
     };

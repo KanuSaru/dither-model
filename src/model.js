@@ -24,6 +24,7 @@ const DEFAULTS = {
   dark: [], // boxes in the file's units: [x0, y0, z0, x1, y1, z1]
   light: [-0.4, 0.55, 0.75],
   draggable: true,
+  sensitivity: 1, // how far a drag turns it: 2 is twice as far
   label: "",
   triangles: 9000, // for a raw STL, simplified in the browser to about this many
 };
@@ -147,8 +148,9 @@ export function createModel(container, options = {}) {
   const move = (e) => {
     const d = state.drag;
     if (!d || d.id !== e.pointerId) return;
-    state.yaw = d.yaw + ((e.clientX - d.x) / o.width) * Math.PI * 1.6;
-    state.pitch = Math.max(-1.3, Math.min(1.3, d.pitch + ((e.clientY - d.y) / o.height) * Math.PI * 0.8));
+    const k = Number.isFinite(+o.sensitivity) ? +o.sensitivity : 1; // "2" from untyped JS works too
+    state.yaw = d.yaw + ((e.clientX - d.x) / o.width) * Math.PI * 1.6 * k; // a drag across the model: 0.8 of a turn at 1
+    state.pitch = Math.max(-1.3, Math.min(1.3, d.pitch + ((e.clientY - d.y) / o.height) * Math.PI * 0.8 * k));
   };
   const up = (e) => {
     if (!state.drag || state.drag.id !== e.pointerId) return;

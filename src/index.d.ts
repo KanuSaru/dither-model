@@ -40,6 +40,8 @@ export interface ModelOptions {
   light?: [number, number, number];
   /** Drag or arrow keys to turn it. Default true */
   draggable?: boolean;
+  /** How far a drag turns it: 2 is twice as far, 0.5 half. Default 1 */
+  sensitivity?: number;
   /** What it shows, for screen readers */
   label?: string;
   /** For a raw STL: about how many triangles to keep. Default 9000 */

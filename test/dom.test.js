@@ -174,3 +174,22 @@ test('<dither-model draggable="true"> turns instead of starting the browser\'s o
   assert.equal(drag.defaultPrevented, true);
   document.body.innerHTML = "";
 });
+
+test("sensitivity sets how far a drag turns the model", async () => {
+  document.body.innerHTML = `<dither-model src="/models/tetra.json" spin="0"></dither-model>
+    <dither-model src="/models/tetra.json" spin="0" sensitivity="2"></dither-model>`;
+  const turned = [];
+  for (const el of document.querySelectorAll("dither-model")) {
+    await el.model.ready;
+    const canvas = el.querySelector("canvas");
+    const at = (type, x) => canvas.dispatchEvent(Object.assign(new Event(type), { clientX: x, clientY: 0, pointerId: 1, button: 0 }));
+    const before = el.model.state.yaw;
+    at("pointerdown", 0);
+    at("pointermove", 30);
+    at("pointerup", 30);
+    turned.push(el.model.state.yaw - before);
+  }
+  assert.ok(turned[0] > 0, "a drag to the right turns it");
+  assert.ok(Math.abs(turned[1] - 2 * turned[0]) < 1e-9, "sensitivity 2 turns twice as far");
+  document.body.innerHTML = "";
+});
