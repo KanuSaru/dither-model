@@ -127,7 +127,8 @@
 
   // the models fit the stage on small screens
   const fit = (el, stage, w, h) => {
-    const room = Math.min(w, stage.clientWidth - 32);
+    const cs = getComputedStyle(stage); // the stage's padding grows with the screen
+    const room = Math.min(w, stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
     el.setAttribute("width", String(Math.round(room)));
     el.setAttribute("height", String(Math.round((room * h) / w)));
   };
