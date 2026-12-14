@@ -164,3 +164,13 @@ test("snapshot waits for a new src, and refuses one that failed instead of savin
   box.remove();
   globalThis.fetch = realFetch;
 });
+
+test('<dither-model draggable="true"> turns instead of starting the browser\'s own drag', async () => {
+  document.body.innerHTML = `<dither-model src="/models/tetra.json" draggable="true"></dither-model>`;
+  const el = document.querySelector("dither-model");
+  await el.model.ready;
+  const drag = new Event("dragstart", { bubbles: true, cancelable: true });
+  el.querySelector("canvas").dispatchEvent(drag);
+  assert.equal(drag.defaultPrevented, true);
+  document.body.innerHTML = "";
+});
