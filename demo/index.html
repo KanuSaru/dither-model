@@ -56,14 +56,14 @@
           <div class="save">
             <button type="button" class="kit-btn solid" id="save" data-t="save">Save PNG</button>
             <select id="scale" data-t-label="scaleLabel">
-              <option value="">1× (as on screen)</option>
+              <option value="" data-t="scale1">1× (as on screen)</option>
               <option value="4">4×</option>
               <option value="8">8×</option>
             </select>
             <label class="kit-check"><input type="checkbox" id="clear" checked> <span data-t="clear">Transparent background</span></label>
           </div>
           <label class="kit-drop" id="drop">
-            <span data-t="drop">Drop an STL here, or click to pick one. It never leaves your browser.</span>
+            <span id="drop-text">Drop an STL here, or click to pick one. It never leaves your browser.</span>
             <input type="file" accept=".stl,model/stl" hidden>
           </label>
           <div id="code"></div>
@@ -101,7 +101,7 @@
       pitch2: "A tag for any web page, a React component, and a CLI that shrinks a CAD file to a few hundred KB.",
       model: "3D model:", by: "by Valve", simplified: "simplified",
       playTitle: "Make it yours", playText: "Turn the knobs, drop in your own STL, save what you see as a PNG.",
-      save: "Save PNG", scaleLabel: "PNG size", clear: "Transparent background",
+      save: "Save PNG", scaleLabel: "PNG size", scale1: "1× (as on screen)", clear: "Transparent background",
       drop: "Drop an STL here, or click to pick one. It never leaves your browser.",
       notStl: "That file couldn't be read as an STL.",
       useTitle: "Use it", useText: "An STL works as it is, simplified in the browser. For big CAD files, the CLI makes a small JSON once.",
@@ -113,7 +113,7 @@
       pitch2: "Una etiqueta para cualquier página web, un componente de React y una CLI que reduce un archivo CAD a unos cientos de KB.",
       model: "Modelo 3D:", by: "de Valve", simplified: "simplificado",
       playTitle: "Hazlo tuyo", playText: "Mueve los controles, suelta tu propio STL, guarda lo que ves como PNG.",
-      save: "Guardar PNG", scaleLabel: "Tamaño del PNG", clear: "Fondo transparente",
+      save: "Guardar PNG", scaleLabel: "Tamaño del PNG", scale1: "1× (como en pantalla)", clear: "Fondo transparente",
       drop: "Suelta un STL aquí, o haz clic para elegir uno. Nunca sale de tu navegador.",
       notStl: "Ese archivo no se pudo leer como STL.",
       useTitle: "Úsalo", useText: "Un STL funciona tal cual, simplificado en el navegador. Para archivos CAD grandes, la CLI hace una vez un JSON pequeño.",
@@ -137,7 +137,8 @@
   // ---- playground
   const model = $("model");
   const stage = $("play-stage");
-  let file = { src: "steam-deck.json", dark: "-87 -53.5 -1.5 87 53.5 0.5" };
+  const DECK = { src: "steam-deck.json", dark: "-87 -53.5 -1.5 87 53.5 0.5" };
+  let file = DECK;
   const LOOKS = [
     { value: "night", swatch: "#e7e2d6", ink: "", light: false, label: { en: "Bone on night", es: "Hueso sobre noche" } },
     { value: "blue", swatch: "#7390ff", ink: "#7390ff", light: false, label: { en: "Blue", es: "Azul" } },
@@ -224,6 +225,10 @@
 
   // your own STL
   const drop = $("drop");
+  // what the drop zone says: the prompt, a file's name, or that it wasn't an STL; kept across language switches
+  let dropSays = null;
+  const say = (v) => ((dropSays = v), ($("drop-text").textContent = v === "drop" || v === "notStl" ? t(v) : v));
+  Kit.onLang(() => say(dropSays ?? "drop"));
   let blob = null;
   function show(f) {
     if (blob) URL.revokeObjectURL(blob);
@@ -232,10 +237,19 @@
     model.setAttribute("label", f.name);
     model.setAttribute("dark", "");
     model.setAttribute("src", blob);
-    drop.querySelector("span").textContent = f.name;
+    say(f.name);
     panel.refresh();
   }
-  model.addEventListener("dither-model:error", () => (drop.querySelector("span").textContent = t("notStl")));
+  // an unreadable file: say so, and put the Steam Deck back
+  model.addEventListener("dither-model:error", () => {
+    say("notStl");
+    if (file === DECK) return; // the Steam Deck itself failed: nothing to go back to
+    file = DECK;
+    model.setAttribute("label", "Steam Deck");
+    model.setAttribute("dark", DECK.dark);
+    model.setAttribute("src", "../examples/steam-deck/steam-deck.json");
+    panel.refresh();
+  });
   drop.querySelector("input").addEventListener("change", (e) => e.target.files[0] && show(e.target.files[0]));
   drop.addEventListener("dragover", (e) => (e.preventDefault(), drop.classList.add("over")));
   drop.addEventListener("dragleave", () => drop.classList.remove("over"));
