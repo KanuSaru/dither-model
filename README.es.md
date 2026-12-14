@@ -4,7 +4,7 @@
 
 [English](README.md) · Español
 
-Pruébalo en vivo, o suelta ahí tu propio STL: **[spin.erickdonado.com](https://spin.erickdonado.com)**
+Pruébalo en vivo, o suelta ahí tu propio STL: **[spin.erickdonado.com](https://spin.erickdonado.com/es/)**
 
 Cualquier STL como pixel art de 1 bit, girando despacio en tu página. Arrástralo (o usa las flechas) para girarlo tú.
 
@@ -52,6 +52,7 @@ Funcionan los STL binarios y ASCII. Un archivo que no existe, una opción mal es
 | `ambient` | `0.08` | Luz en las caras que miran hacia atrás, de 0 a 1 |
 | `light` | `-0.4 0.55 0.75` | Dirección de la luz: x a la derecha, y hacia arriba, z hacia ti |
 | `draggable` | `true` | Arrastrar y flechas del teclado |
+| `sensitivity` | `1` | Cuánto gira al arrastrarlo: `2` el doble, `0.5` la mitad. Las flechas siempre giran 15° |
 | `label` | | Lo que muestra, para lectores de pantalla |
 | `triangles` | `9000` | Solo para un `.stl` sin convertir |
 
@@ -82,6 +83,17 @@ m.update({ spin: 0, yaw: 0 });
 m.state; // { yaw, pitch, loaded }
 m.destroy();
 ```
+
+### Guárdalo como PNG
+
+`snapshot()` da un PNG del cuadro en pantalla, en píxeles enteros para que se vea nítido:
+
+```js
+const png = await m.snapshot();                                        // como en pantalla
+const big = await m.snapshot({ scale: 8, ink: "#111", background: "#fff" }); // cualquier tamaño y colores
+```
+
+La etiqueta también lo tiene: `document.querySelector("dither-model").snapshot()`. Para el componente de React, pasa su canvas a la función exportada `snapshot(canvas, opciones)` (ahí `scale` es 1 por defecto).
 
 La etiqueta `<dither-model>` dice lo mismo con eventos que suben por el documento: `dither-model:load` (con `{ credit, license }` como `detail`) y `dither-model:error` (con el error).
 
@@ -115,7 +127,7 @@ El fondo queda transparente.
 
 ## Pruébalo
 
-La demo está en [spin.erickdonado.com](https://spin.erickdonado.com). Puedes soltar ahí tu propio STL; se queda en tu navegador. Para correrla en tu computador, sirve el repositorio (`npx serve .`) y abre `/demo/`.
+La demo está en [spin.erickdonado.com](https://spin.erickdonado.com/es/). Puedes soltar ahí tu propio STL; se queda en tu navegador. Para correrla en tu computador, sirve el repositorio (`npx serve .`) y abre `/demo/`.
 
 ## Licencia
 

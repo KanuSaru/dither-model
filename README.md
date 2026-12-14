@@ -52,6 +52,7 @@ Binary and ASCII STL both work. A missing file, a mistyped flag or a number that
 | `ambient` | `0.08` | Light on surfaces facing away, 0–1 |
 | `light` | `-0.4 0.55 0.75` | Light direction: x right, y up, z toward you |
 | `draggable` | `true` | Drag and arrow keys |
+| `sensitivity` | `1` | How far a drag turns it: `2` is twice as far, `0.5` half. Arrow keys always turn 15° |
 | `label` | | What it shows, for screen readers |
 | `triangles` | `9000` | For a raw `.stl` only |
 
@@ -82,6 +83,17 @@ m.update({ spin: 0, yaw: 0 });
 m.state; // { yaw, pitch, loaded }
 m.destroy();
 ```
+
+### Save it as a PNG
+
+`snapshot()` gives a PNG of the frame on screen, in whole pixels so it stays sharp:
+
+```js
+const png = await m.snapshot();                                        // as on screen
+const big = await m.snapshot({ scale: 8, ink: "#111", background: "#fff" }); // any size and colors
+```
+
+The tag has it too: `document.querySelector("dither-model").snapshot()`. For the React component, pass its canvas to the exported `snapshot(canvas, options)` (`scale` defaults to 1 there).
 
 The `<dither-model>` tag says the same with events that bubble: `dither-model:load` (with `{ credit, license }` as `detail`) and `dither-model:error` (with the error).
 

@@ -108,3 +108,17 @@ test("the outline draws the silhouette even where the surface is dark", () => {
   assert.ok(ink >= 80 && ink < 180, `${ink} pixels`);
   assert.equal(bits[20 * 40 + 20], 0);
 });
+
+test("scalePixels: whole pixels, bigger, recolored on request", async () => {
+  const { scalePixels } = await import("../src/snapshot.js");
+  // 2×1: a lit pixel (red) and an empty one
+  const src = new Uint8ClampedArray([255, 0, 0, 255, 0, 0, 0, 0]);
+  const px = (out, w, x, y) => [...out.slice((y * w + x) * 4, (y * w + x) * 4 + 4)];
+  let out = scalePixels(src, 2, 1, 3);
+  assert.equal(out.length, 6 * 3 * 4);
+  for (const [x, y] of [[0, 0], [2, 0], [0, 2], [2, 2]]) assert.deepEqual(px(out, 6, x, y), [255, 0, 0, 255], `lit block at ${x},${y}`);
+  assert.deepEqual(px(out, 6, 3, 1), [0, 0, 0, 0], "the empty pixel stays transparent");
+  out = scalePixels(src, 2, 1, 2, [1, 2, 3, 255], [9, 9, 9, 255]);
+  assert.deepEqual(px(out, 4, 1, 1), [1, 2, 3, 255], "ink");
+  assert.deepEqual(px(out, 4, 3, 1), [9, 9, 9, 255], "background");
+});

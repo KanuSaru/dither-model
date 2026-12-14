@@ -136,3 +136,60 @@ test("<DitherModel> calls onError with the reason when the file can't be loaded"
     console.warn = warn;
   }
 });
+
+test("snapshot waits for the model and refuses when there's none", async () => {
+  const box = document.createElement("div");
+  document.body.append(box);
+  const m = createModel(box, { src: "https://site.example/missing.json" });
+  await assert.rejects(m.snapshot(), /no model to save|answered 404|fetch/i);
+  m.destroy();
+  const el = document.createElement("dither-model");
+  await assert.rejects(el.snapshot(), /not on the page/);
+  box.remove();
+});
+
+test("snapshot waits for a new src, and refuses one that failed instead of saving the old model", async () => {
+  const realFetch = globalThis.fetch;
+  const model = encodeModel({ positions: new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), indices: [0, 1, 2] });
+  globalThis.fetch = async (url) =>
+    String(url).includes("good") ? new Response(JSON.stringify(model), { headers: { "content-type": "application/json" } }) : new Response("no", { status: 404 });
+  const box = document.createElement("div");
+  document.body.append(box);
+  const m = createModel(box, { src: "https://site.example/good-1.json" });
+  await m.ready;
+  assert.equal(m.state.loaded, true);
+  m.update({ src: "https://site.example/missing-2.json" });
+  await assert.rejects(m.snapshot(), /answered 404/, "the new file failed: no PNG of the old one");
+  m.destroy();
+  box.remove();
+  globalThis.fetch = realFetch;
+});
+
+test('<dither-model draggable="true"> turns instead of starting the browser\'s own drag', async () => {
+  document.body.innerHTML = `<dither-model src="/models/tetra.json" draggable="true"></dither-model>`;
+  const el = document.querySelector("dither-model");
+  await el.model.ready;
+  const drag = new Event("dragstart", { bubbles: true, cancelable: true });
+  el.querySelector("canvas").dispatchEvent(drag);
+  assert.equal(drag.defaultPrevented, true);
+  document.body.innerHTML = "";
+});
+
+test("sensitivity sets how far a drag turns the model", async () => {
+  document.body.innerHTML = `<dither-model src="/models/tetra.json" spin="0"></dither-model>
+    <dither-model src="/models/tetra.json" spin="0" sensitivity="2"></dither-model>`;
+  const turned = [];
+  for (const el of document.querySelectorAll("dither-model")) {
+    await el.model.ready;
+    const canvas = el.querySelector("canvas");
+    const at = (type, x) => canvas.dispatchEvent(Object.assign(new Event(type), { clientX: x, clientY: 0, pointerId: 1, button: 0 }));
+    const before = el.model.state.yaw;
+    at("pointerdown", 0);
+    at("pointermove", 30);
+    at("pointerup", 30);
+    turned.push(el.model.state.yaw - before);
+  }
+  assert.ok(turned[0] > 0, "a drag to the right turns it");
+  assert.ok(Math.abs(turned[1] - 2 * turned[0]) < 1e-9, "sensitivity 2 turns twice as far");
+  document.body.innerHTML = "";
+});
