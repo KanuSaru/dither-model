@@ -2,8 +2,11 @@
 
 import { createModel } from "./model.js";
 
-const ATTRS = ["src", "width", "height", "pixel-size", "spin", "yaw", "pitch", "orient", "zoom", "ambient", "edges", "outline", "dark", "light", "draggable", "label", "triangles"];
+const ATTRS = ["src", "width", "height", "pixel-size", "spin", "yaw", "pitch", "orient", "zoom", "ambient", "edges", "outline", "dark", "light", "draggable", "sensitivity", "label", "triangles"];
 const Base = typeof HTMLElement === "undefined" ? class {} : HTMLElement;
+// draggable="true" is also HTML's own attribute, which makes the browser drag a picture of the
+// element instead of letting the model turn: the tag uses the name, so it turns that drag off
+const noNativeDrag = (e) => e.preventDefault();
 
 export class DitherModelElement extends Base {
   static get observedAttributes() {
@@ -11,6 +14,7 @@ export class DitherModelElement extends Base {
   }
 
   connectedCallback() {
+    this.addEventListener("dragstart", noNativeDrag); // the same function twice is added once
     if (this._model) return;
     this.style.display ||= "inline-block";
     this._model = createModel(this, this.options());
@@ -25,9 +29,14 @@ export class DitherModelElement extends Base {
     this._model?.update(this.options());
   }
 
-  /** The live model: `.ready`, `.state`, `.update()`. */
+  /** The live model: `.ready`, `.state`, `.update()`, `.snapshot()`. */
   get model() {
     return this._model;
+  }
+
+  /** A PNG of what it shows: `{ scale, ink, background }`, all optional. */
+  snapshot(opts) {
+    return this._model ? this._model.snapshot(opts) : Promise.reject(new Error("dither-model: not on the page"));
   }
 
   options() {
@@ -64,6 +73,7 @@ export class DitherModelElement extends Base {
       dark,
       light: list("light"),
       draggable: flag("draggable"),
+      sensitivity: num("sensitivity"),
       label: this.getAttribute("label") || undefined,
       triangles: num("triangles"),
     };
